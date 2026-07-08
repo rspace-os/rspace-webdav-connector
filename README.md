@@ -5,5 +5,5 @@ The connector has only been tested on NextCloud. It is possible to support other
 
 # Launching the docker image
 
-Use  ```docker run -d --name rspace-webdav-connector --restart unless-stopped -e NEXTCLOUD_BASE_URL=https://YOUR-NEXTCLOUD.URL -p 2022:2022 -v rspace_keys:/data/keys rspaceops/rspace-webdav-connector:latest```
+Use  ```docker run -d --name rspace-webdav-connector --restart unless-stopped -e NEXTCLOUD_BASE_URL=https://YOUR-NEXTCLOUD.URL -p 2022:2022 -v rspace_wv_keys:/data/keys rspaceops/rspace-webdav-connector:latest```
 
