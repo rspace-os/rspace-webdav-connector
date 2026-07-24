@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+import sys, json, os, re, requests, subprocess
+ 
+data = json.load(sys.stdin)
+user = data["user"]
+password = data["pass"]
+ 
+if not re.fullmatch(r"[A-Za-z0-9_.@-]+", user):
+    sys.exit(1)
+ 
+vendor = os.environ.get("WEBDAV_VENDOR", "nextcloud").strip().lower()
+ 
+if vendor == "nextcloud":
+    base_url = os.environ.get("NEXTCLOUD_SERVER_URL")
+    path_template = os.environ.get("NEXTCLOUD_PATH", "/remote.php/dav/files/{user}/")
+elif vendor == "other":
+    base_url = os.environ.get("WEBDAV_OTHER_SERVER_URL")
+    path_template = os.environ.get("WEBDAV_OTHER_PATH", "/")
+else:
+    sys.exit(1)
+ 
+if not base_url:
+    sys.exit(1)
+ 
+path = path_template.replace("{user}", user)
+webdav_url = base_url.rstrip("/") + "/" + path.lstrip("/")
+if not webdav_url.endswith("/"):
+    webdav_url += "/"
+ 
+try:
+    check = requests.request(
+        "PROPFIND", webdav_url, auth=(user, password),
+        headers={"Depth": "0"}, timeout=10
+    )
+except requests.RequestException:
+    sys.exit(1)
+ 
+if check.status_code not in (207, 200):
+    sys.exit(1)
+ 
+#https://rclone.org/commands/rclone_obscure/
+obscured = subprocess.run(
+    ["rclone", "obscure", password],
+    capture_output=True, text=True, check=True
+).stdout.strip()
+ 
+ 
+def rclone_quote(value):
+    return "'" + value.replace("'", "''") + "'"
+ 
+ 
+connection_string = ":webdav,url={},vendor={},user={},pass={}:".format(
+    rclone_quote(webdav_url), vendor, rclone_quote(user), rclone_quote(obscured)
+)
+ 
+config = {
+    "type": "combine",
+    "upstreams": "root-directory=" + connection_string,
+    "_root": ""
+}
+ 
+print(json.dumps(config))
