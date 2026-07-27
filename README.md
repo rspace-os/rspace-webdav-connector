@@ -53,7 +53,7 @@ Click Add a New Filesystem
 Select the following options:
 - Client Type: SFTP
 - Name: <Name of your File Store>
-- URL: rspace-webdav-connector:2022
+- URL: rspace-webdav-connector:2022 (if you're not running RSpace on Docker then bind the port 2022 to localhost in your docker-compose file and then enter 127.0.0.1:2022 here)
 - SFTP server public key: <Enter your public key here>
 - Authentication Type: Username/Password
 - Status: Enabled
