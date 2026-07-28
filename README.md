@@ -6,6 +6,7 @@ The connector has only been tested on NextCloud. It is possible to support other
 
 ## Docker Compose
 **RSpace Docker comes with the WebDAV connector pre-bundled**
+
 Use this compose snippet below:
 ```
 services:
