@@ -26,6 +26,4 @@ exec rclone serve sftp \
     --auth-proxy /tmp/auth_proxy.py \
     --key "$KEY_PATH" \
     --vfs-cache-mode off \
-    --dir-cache-time 5s \
-    -vv
- 
+    --dir-cache-time 5s
