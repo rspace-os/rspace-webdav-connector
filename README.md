@@ -43,7 +43,7 @@ For the server URL always use the base URL, Eg. https://mywebdavserver.com
 
 For Nextcloud the path is already pre-filled
 
-For custom WebDAV servers, add the path as /seafdav/ (for SeaFile). That will give the complete WebDAV URL as https://mywebdavserver.com/seafdav/
+For custom WebDAV servers, add the path as /seafdav/ (for SeaFile). That will give the complete WebDAV URL as https://mywebdavserver.com/seafdav/. We have tested this with OpenCloud and SeaFile. Others should work, if you run into any issues please create a GitHub issues
 
 # How to use in RSpace
 
