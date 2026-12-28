@@ -1,11 +1,27 @@
 #!/usr/bin/env python3
 import sys, json, os, re, requests, subprocess
- 
-data = json.load(sys.stdin)
-user = data["user"]
-password = data["pass"]
- 
-if not re.fullmatch(r"[A-Za-z0-9_.@-]+", user):
+from urllib.parse import quote
+
+try:
+    data = json.load(sys.stdin)
+    user = data["user"]
+    password = data["pass"]
+except (ValueError, KeyError, TypeError):
+    sys.exit(1)
+
+if not isinstance(user, str) or not isinstance(password, str):
+    sys.exit(1)
+
+# Validate allowed username characters.
+if not re.fullmatch(r"[A-Za-z0-9_.@£'-]+", user):
+    sys.exit(1)
+
+# Prevent URL path traversal through dot segments.
+if user in (".", ".."):
+    sys.exit(1)
+
+# Reject passwords incompatible with rclone stdin handling.
+if "\n" in password or "\r" in password:
     sys.exit(1)
  
 vendor = os.environ.get("WEBDAV_VENDOR", "nextcloud").strip().lower()
@@ -22,14 +38,14 @@ else:
 if not base_url:
     sys.exit(1)
  
-path = path_template.replace("{user}", user)
+path = path_template.replace("{user}", quote(user, safe=""))
 webdav_url = base_url.rstrip("/") + "/" + path.lstrip("/")
 if not webdav_url.endswith("/"):
     webdav_url += "/"
  
 try:
     check = requests.request(
-        "PROPFIND", webdav_url, auth=(user, password),
+        "PROPFIND", webdav_url, auth=(user.encode("utf-8"), password.encode("utf-8")),
         headers={"Depth": "0"}, timeout=10
     )
 except requests.RequestException:
@@ -38,10 +54,6 @@ except requests.RequestException:
 if check.status_code not in (207, 200):
     sys.exit(1)
  
-# Reject line breaks because rclone obscure reads one line.
-if "\n" in password or "\r" in password:
-    sys.exit(1)
-
 try:
     obscured = subprocess.run(
         ["rclone", "obscure", "-"],
