@@ -38,12 +38,25 @@ except requests.RequestException:
 if check.status_code not in (207, 200):
     sys.exit(1)
  
-#https://rclone.org/commands/rclone_obscure/
-obscured = subprocess.run(
-    ["rclone", "obscure", password],
-    capture_output=True, text=True, check=True
-).stdout.strip()
- 
+# Reject line breaks because rclone obscure reads one line.
+if "\n" in password or "\r" in password:
+    sys.exit(1)
+
+try:
+    obscured = subprocess.run(
+        ["rclone", "obscure", "-"],
+        input=password + "\n",
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=True,
+        timeout=5
+    ).stdout.strip()
+except (subprocess.SubprocessError, OSError):
+    sys.exit(1)
+
+if not obscured:
+    sys.exit(1) 
  
 def rclone_quote(value):
     return "'" + value.replace("'", "''") + "'"
