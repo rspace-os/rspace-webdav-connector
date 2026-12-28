@@ -46,13 +46,16 @@ if not webdav_url.endswith("/"):
 try:
     check = requests.request(
         "PROPFIND", webdav_url, auth=(user.encode("utf-8"), password.encode("utf-8")),
-        headers={"Depth": "0"}, timeout=10
+        headers={"Depth": "0"}, timeout=10,
+        allow_redirects=False
     )
 except requests.RequestException:
-    sys.exit(1)
- 
-if check.status_code not in (207, 200):
-    sys.exit(1)
+    sys.exit("cannot reach WebDAV server")
+
+if check.status_code == 401:
+    sys.exit("wrong username or password")
+if check.status_code != 207:
+    sys.exit(f"WebDAV server returned HTTP {check.status_code}")
  
 try:
     obscured = subprocess.run(
