@@ -20,7 +20,7 @@ concurrency:
   group: docker-${{ github.ref }}
 
 env:
-  IMAGE: rspaceops/rspace-webdav-connector
+  IMAGE: rspaceos/rspace-webdav-connector
 
 jobs:
   test:
