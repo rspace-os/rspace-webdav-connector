@@ -11,7 +11,7 @@ Use this compose snippet below:
 ```
 services:
   rspace-webdav-connector:
-    image: rspaceops/rspace-webdav-connector:latest
+    image: rspaceos/rspace-webdav-connector:latest
     container_name: rspace-webdav-connector
     restart: always
     environment:
